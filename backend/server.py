@@ -3,7 +3,7 @@ from flask_cors import CORS
 from nltk.stem import PorterStemmer, WordNetLemmatizer
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
 from nltk.corpus import stopwords
-from googletrans import Translator
+from deep_translator import GoogleTranslator
 import joblib
 
 app = Flask(__name__)
@@ -22,7 +22,6 @@ sentiments = SentimentIntensityAnalyzer()
 
 stemmer = PorterStemmer()
 lemmatizer = WordNetLemmatizer()
-translator = Translator()
 
 stop_words = stopwords.words('english')
 
@@ -40,7 +39,7 @@ def predict_sentiment():
     try:
         data=request.get_json()
         user_input = data['text']
-        user_input = translator.translate(user_input, src='auto', dest='en').text
+        user_input = GoogleTranslator(source='auto', target='en').translate(user_input)
         cleaned_tweet = ' '.join([w for w in user_input.split() if len(w) > 3])
         cleaned_tweet= cleaned_tweet.lower()
         tweet_vector = vectorizer1.transform([cleaned_tweet]).toarray()
@@ -59,7 +58,7 @@ def predict_sentimentYT():
          data = request.get_json()
          comment = data['comment']
 
-         comment = translator.translate(comment, src='auto', dest='en').text
+         comment = GoogleTranslator(source='auto', target='en').translate(comment)
          cleaned_comment = ' '.join([w for w in comment.split() if len(w) > 3])
          cleaned_comment = cleaned_comment.lower()
 
@@ -83,7 +82,7 @@ def predict_sentimentAmazon():
     try:
         data=request.get_json()
         review = data['review']
-        review = translator.translate(review, src='auto', dest='en').text
+        review = GoogleTranslator(source='auto', target='en').translate(review)
         cleaned_review = ' '.join([w for w in review.split() if len(w) > 3])
         review_vector= amaz_vectorizer.transform([cleaned_review]).toarray()
         sentiment = amaz_model.predict(review_vector)
